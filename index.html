@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>线上智能报案 · 互信赔分流实训</title>
+<style>
+:root{
+  --red:#D81E06;--red-deep:#A8120B;--red-soft:#FBE9E7;
+  --gold:#F4C430;--gold-deep:#E09B0B;
+  --bg:#F2F3F5;--card:#FFF;--text:#2B2B2B;--sub:#8A8F98;--line:#EDEEF0;
+  --green:#12A150;--green-soft:#E7F7EF;
+  --orange:#E8860C;--orange-soft:#FFF3E2;
+  --blue:#2E7BD6;--blue-soft:#E8F1FF;
+  --shadow:0 6px 22px rgba(0,0,0,.08);--r:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;background:#3A3D42;display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--text);-webkit-font-smoothing:antialiased}
+.phone{width:400px;height:840px;max-height:96vh;background:var(--bg);border-radius:44px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 11px #1D1F22,0 0 0 13px #35383D;overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media(max-width:440px){body{background:var(--bg)}.phone{width:100vw;height:100vh;max-height:100vh;border-radius:0;box-shadow:none}}
+.status{height:44px;flex:0 0 44px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:600;position:relative;z-index:5}
+.status .time{letter-spacing:.5px}
+.status .notch{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:110px;height:26px;background:#1D1F22;border-radius:16px}
+.status .icons{display:flex;align-items:center;gap:6px}.status .icons svg{width:16px;height:16px;fill:#fff}
+.hdr{height:52px;flex:0 0 52px;background:var(--red);color:#fff;display:flex;align-items:center;padding:0 16px;gap:10px;position:relative;z-index:5}
+.hdr .back{width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.hdr .back:active{background:rgba(255,255,255,.15)}
+.hdr .back svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hdr .title{font-size:16px;font-weight:600;flex:1;text-align:center}
+.hdr .scene-btn{position:absolute;right:14px;font-size:11px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);padding:5px 9px;border-radius:14px;cursor:pointer;color:#fff}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}.screen::-webkit-scrollbar{display:none}
+.page{display:none;padding:16px 16px 28px;animation:fade .28s ease}.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.nav{height:62px;flex:0 0 62px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding-bottom:4px;z-index:6}
+.nav .item{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;cursor:pointer;color:#9AA0A8;font-size:11px}
+.nav .item svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav .item.on{color:var(--red)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.muted{color:var(--sub);font-size:13px}.tiny{font-size:11px;color:var(--sub)}
+.sec-title{font-size:15px;font-weight:700;margin:2px 0 14px;display:flex;align-items:center;gap:8px}
+.sec-title:before{content:"";width:4px;height:16px;background:var(--red);border-radius:3px}
+.btn{width:100%;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(150deg,#E8321A,var(--red-deep));box-shadow:0 8px 20px rgba(216,30,6,.3);cursor:pointer;letter-spacing:1px;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.waiting{background:linear-gradient(150deg,#E8A79E,#D48176);box-shadow:0 6px 16px rgba(180,90,80,.22)}
+.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red);box-shadow:none}
+.btn.sm{padding:11px;font-size:14px}
+.acc-hint{font-size:12px;color:var(--orange);text-align:center;margin:0 0 10px;line-height:1.5}.acc-hint.ok{color:var(--green)}
+/* hero */
+.hero{background:linear-gradient(145deg,#E8321A,var(--red-deep));border-radius:20px;padding:22px 20px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:0 12px 26px rgba(168,18,11,.3)}
+.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero .tag{display:inline-block;background:var(--gold);color:#5B3B00;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+.hero h1{font-size:23px;line-height:1.35;font-weight:800}
+.hero h1 span{color:var(--gold)}
+.hero p{margin-top:8px;font-size:12.5px;opacity:.88;line-height:1.6}
+/* scenario banner */
+.sc-banner{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(120deg,#FFF8F1,#FFF);border:1.5px solid #F5DCC0;border-radius:14px;padding:14px;margin-bottom:14px}
+.sc-banner .em{width:44px;height:44px;border-radius:12px;background:var(--orange-soft);display:flex;align-items:center;justify-content:center;flex:0 0 44px}
+.sc-banner .em svg{width:24px;height:24px;stroke:var(--orange);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sc-banner .tx b{font-size:13.5px;display:block;margin-bottom:4px}
+.sc-banner .tx p{font-size:12px;color:#6B6F76;line-height:1.6}
+.step-list{display:flex;flex-direction:column;gap:0}
+.step-list .s{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.step-list .s:last-child{padding-bottom:0}
+.step-list .s:before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#E3E5E8}
+.step-list .s:last-child:before{display:none}
+.step-list .s .n{width:28px;height:28px;border-radius:50%;background:var(--red-soft);color:var(--red);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 28px;z-index:2}
+.step-list .s .c b{font-size:13.5px;display:block;margin-bottom:3px}
+.step-list .s .c span{font-size:11.5px;color:var(--sub);line-height:1.5}
+/* stepper */
+.stepper{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:0 4px}
+.stepper .st{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative}
+.stepper .st .dot{width:28px;height:28px;border-radius:50%;background:#E3E5E8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;z-index:2;transition:.3s}
+.stepper .st .lb{font-size:10.5px;color:#A0A4AB}
+.stepper .st .bar{position:absolute;top:14px;left:50%;width:100%;height:2px;background:#E3E5E8;z-index:1}
+.stepper .st:last-child .bar{display:none}
+.stepper .st.done .dot{background:var(--green)}.stepper .st.done .lb{color:var(--green)}.stepper .st.done .bar{background:var(--green)}
+.stepper .st.cur .dot{background:var(--red);box-shadow:0 0 0 5px var(--red-soft)}
+.stepper .st.cur .lb{color:var(--red);font-weight:700}
+/* form */
+.field{margin-bottom:18px}.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:9px;color:#3A3A3A}
+.field label .hint{font-size:11px;color:var(--sub);font-weight:400;margin-left:6px}
+.opts{display:flex;flex-wrap:wrap;gap:9px}
+.opt{padding:10px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:13px;color:#5A5F66;cursor:pointer;transition:.18s;flex:1;min-width:calc(50% - 5px);text-align:center}
+.opt.sel{border-color:var(--red);color:var(--red);background:var(--red-soft);font-weight:700}
+.opt.row-full{min-width:100%}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;font-size:13.5px;font-family:inherit;color:var(--text);resize:none;background:#fff;outline:none;transition:.18s}
+textarea:focus{border-color:var(--red)}textarea::placeholder{color:#B5B9BF}textarea{height:80px;line-height:1.6}
+.readonly{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;font-size:13px;background:#F7F8FA;color:#7A7F86;display:flex;justify-content:space-between;align-items:center}
+.auto-tag{display:inline-flex;align-items:center;gap:3px;background:var(--green-soft);color:var(--green);font-size:10px;padding:2px 7px;border-radius:20px;margin-left:6px;font-weight:600}
+.notice{display:flex;gap:9px;background:#FFF9EC;border:1px solid #F7E6BF;border-radius:12px;padding:11px 13px;font-size:12px;color:#8A6D2F;line-height:1.6;margin-bottom:14px}
+.notice svg{width:17px;height:17px;fill:var(--gold-deep);flex:0 0 17px;margin-top:1px}
+/* photos */
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.photo-item{border:1.5px dashed #D6D9DD;border-radius:13px;background:#FAFBFC;aspect-ratio:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:.18s;padding:8px;text-align:center}
+.photo-item:active{transform:scale(.98)}
+.photo-item .cam{width:40px;height:40px;border-radius:50%;background:#EEF0F2;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.photo-item .cam svg{width:22px;height:22px;stroke:#9AA0A8;fill:none;stroke-width:1.8}
+.photo-item .nm{font-size:12.5px;font-weight:600;color:#5A5F66}.photo-item .sub{font-size:10px;color:#A8ACB2;margin-top:3px}
+.photo-item.done{border-style:solid;border-color:var(--green);background:#fff}
+.photo-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-item .mask{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.62));display:flex;align-items:flex-end;padding:9px}
+.photo-item .mask span{color:#fff;font-size:11px;font-weight:600;z-index:2}
+.photo-item .ok{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;z-index:2}
+.photo-item .ok svg{width:14px;height:14px;fill:#fff}
+.photo-item .replace{position:absolute;top:7px;left:7px;z-index:3;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:10px}
+.photo-item input{display:none}
+.photo-tips{font-size:11.5px;color:#7A7F86;line-height:1.75;background:#F7F8FA;border-radius:11px;padding:11px 13px;margin-bottom:14px}
+.photo-tips b{color:#5A5F66}
+/* checking */
+.checkwrap{text-align:center;padding:24px 10px 8px}
+.spinner{width:78px;height:78px;margin:0 auto 20px;border-radius:50%;border:5px solid var(--red-soft);border-top-color:var(--red);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checkwrap h3{font-size:17px;margin-bottom:6px}.checkwrap p{font-size:12.5px;color:var(--sub)}
+.checklist{margin-top:24px;text-align:left}
+.checkrow{display:flex;align-items:center;gap:12px;padding:13px 15px;background:#fff;border-radius:13px;margin-bottom:9px;box-shadow:var(--shadow);opacity:0;transform:translateX(-10px);animation:slideIn .4s forwards}
+@keyframes slideIn{to{opacity:1;transform:none}}
+.checkrow .ci{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 30px}
+.checkrow .ci svg{width:17px;height:17px}
+.checkrow.pass .ci{background:var(--green-soft)}.checkrow.pass .ci svg{fill:var(--green)}
+.checkrow.fail .ci{background:#FDECEC}.checkrow.fail .ci svg{fill:var(--red)}
+.checkrow .ct{flex:1;font-size:13px;font-weight:600}
+.checkrow .cs{font-size:11.5px;font-weight:600}.checkrow.pass .cs{color:var(--green)}.checkrow.fail .cs{color:var(--red)}
+/* result */
+.result-hero{text-align:center;padding:14px 0 6px}
+.result-hero .ri{width:74px;height:74px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.result-hero .ri svg{width:40px;height:40px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.result-hero.fast .ri{background:var(--green-soft)}.result-hero.fast .ri svg{stroke:var(--green)}
+.result-hero.video .ri{background:var(--blue-soft)}.result-hero.video .ri svg{stroke:var(--blue)}
+.result-hero.field .ri{background:var(--orange-soft)}.result-hero.field .ri svg{stroke:var(--orange)}
+.result-hero h2{font-size:19px;margin-bottom:6px}.result-hero p{font-size:12.5px;color:var(--sub);line-height:1.6}
+.chip-flow{display:inline-block;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:6px}
+.chip-flow.fast{background:var(--green-soft);color:var(--green)}
+.chip-flow.video{background:var(--blue-soft);color:var(--blue)}
+.chip-flow.field{background:var(--orange-soft);color:var(--orange)}
+.condition-list .cond{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.condition-list .cond:last-child{border-bottom:none}
+.condition-list .cond .ic{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 20px}
+.condition-list .cond .ic svg{width:13px;height:13px}
+.condition-list .cond.ok .ic{background:var(--green-soft)}.condition-list .cond.ok .ic svg{fill:var(--green)}
+.condition-list .cond.no .ic{background:#FDECEC}.condition-list .cond.no .ic svg{fill:var(--red)}
+.condition-list .cond .txt{flex:1;color:#4A4E55}.condition-list .cond .tag{font-size:11px;font-weight:600}
+.condition-list .cond.ok .tag{color:var(--green)}.condition-list .cond.no .tag{color:var(--red)}
+.caseno{background:linear-gradient(120deg,#F7F8FA,#fff);border:1px dashed #D6D9DD;border-radius:12px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.caseno .l{font-size:12px;color:var(--sub)}.caseno .n{font-size:14px;font-weight:800;color:var(--red);letter-spacing:1px}
+/* timeline */
+.tl{padding:4px 0}.tl .t{display:flex;gap:13px;position:relative;padding-bottom:18px}.tl .t:last-child{padding-bottom:0}
+.tl .t:before{content:"";position:absolute;left:9px;top:22px;bottom:0;width:2px;background:#E3E5E8}.tl .t:last-child:before{display:none}
+.tl .t .td{width:20px;height:20px;border-radius:50%;background:#E3E5E8;flex:0 0 20px;z-index:2;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tl .t.done .td{background:var(--green)}.tl .t.done .td svg{width:12px;height:12px;fill:#fff}
+.tl .t.cur .td{background:var(--red);box-shadow:0 0 0 5px var(--red-soft)}.tl .t.cur .td:after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.tl .t .tc b{font-size:13px;display:block}.tl .t .tc span{font-size:11px;color:var(--sub)}
+.tl .t.wait .tc b{color:#A8ACB2}
+/* summary / teaching */
+.explain{background:linear-gradient(120deg,#F5F9FF,#FFF);border:1px solid #DCE8F7;border-radius:13px;padding:13px;font-size:12px;color:#4A5A6E;line-height:1.75;margin-bottom:14px}
+.explain b{color:#2E5A94}
+.logic-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.logic-row:last-child{border-bottom:none}
+.logic-row .lb{width:96px;flex:0 0 96px;color:#5A5F66;font-weight:600}
+.logic-row .arrow{color:#B5B9BF}
+.logic-row .res{flex:1;font-weight:600}
+.logic-row .res.fast{color:var(--green)}.logic-row .res.video{color:var(--blue)}.logic-row .res.field{color:var(--orange)}
+.qa{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.qa .q{padding:13px 14px;font-size:13px;font-weight:600;display:flex;gap:9px;align-items:center;cursor:pointer;background:#fff}
+.qa .q .qn{width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 20px}
+.qa .q .arw{margin-left:auto;transition:.25s;color:#A0A4AB}
+.qa.open .q .arw{transform:rotate(180deg)}
+.qa .a{display:none;padding:0 14px 14px;font-size:12.5px;line-height:1.8;color:#5A5F66;border-top:1px solid var(--line)}
+.qa.open .a{display:block;padding-top:12px}
+.qa .a b{color:var(--text)}
+.notice-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.notice-list li{display:flex;gap:9px;font-size:12px;line-height:1.65;color:#5A5F66}
+.notice-list li .dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex:0 0 6px;margin-top:7px}
+/* scene modal */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end}
+.modal.show{display:flex}
+.modal .sheet{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:20px 18px 26px;animation:up .28s;max-height:82%;overflow-y:auto}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.modal .sheet h3{font-size:17px;text-align:center;margin-bottom:4px}
+.modal .sheet .sub{font-size:12px;color:var(--sub);text-align:center;margin-bottom:16px}
+.scene-opt{display:flex;gap:11px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px;cursor:pointer;transition:.18s}
+.scene-opt:active{transform:scale(.99)}
+.scene-opt.cur{border-color:var(--red);background:var(--red-soft)}
+.scene-opt .em{width:38px;height:38px;border-radius:10px;background:#F4F5F7;display:flex;align-items:center;justify-content:center;flex:0 0 38px;font-size:17px}
+.scene-opt .tx{flex:1}.scene-opt .tx b{font-size:13px;display:block;margin-bottom:3px}.scene-opt .tx span{font-size:11px;color:var(--sub);line-height:1.45;display:block}
+.scene-opt .tagt{font-size:10px;font-weight:700;padding:3px 7px;border-radius:12px;white-space:nowrap}
+.scene-opt .tagt.fast{background:var(--green-soft);color:var(--green)}
+.scene-opt .tagt.video{background:var(--blue-soft);color:var(--blue)}
+.scene-opt .tagt.field{background:var(--orange-soft);color:var(--orange)}
+/* toast */
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(40,40,40,.92);color:#fff;padding:11px 20px;border-radius:24px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:80;white-space:nowrap;max-width:88%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- STATUS -->
+  <div class="status"><div class="time" id="clock">11:05</div><div class="notch"></div>
+    <div class="icons">
+      <svg viewBox="0 0 24 24"><path d="M2 17h2v3H2zm4-4h2v7H6zm4-4h2v11h-2zm4-4h2v15h-2zm4-4h2v19h-2z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 4C7 4 2.6 7 1 11c1.6 4 6 7 11 7s9.4-3 11-7c-1.6-4-6-7-11-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg>
+      <svg viewBox="0 0 26 24"><rect x="1" y="6" width="20" height="12" rx="3" fill="none" stroke="#fff" stroke-width="2"/><rect x="3" y="8" width="15" height="8" rx="1.5"/><path d="M23 10v4a2 2 0 000-4z"/></svg>
+    </div>
+  </div>
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="back" id="backBtn" style="display:none" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div>
+    <div class="title" id="hdrTitle">互信赔分流实训</div>
+    <div class="scene-btn" onclick="openScenes()">切换场景</div>
+  </div>
+  <!-- SCREEN -->
+  <div class="screen" id="screen">
+
+    <!-- INTRO -->
+    <div class="page active" id="page-intro">
+      <div class="hero">
+        <span class="tag">保险数字化理赔 · 实训任务</span>
+        <h1>线上智能报案<br><span>互信赔分流</span>实训</h1>
+        <p>掌握线上自助报案流程 · 理解快速理赔准入条件 · 熟悉案件智能分流规则</p>
+      </div>
+      <div class="sc-banner">
+        <div class="em"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></div>
+        <div class="tx"><b>实训情境 · 客户李某</b><p>行驶途中为避让行人，剐蹭路边护栏。现准备通过小程序发起线上自助报案，请按规范协助完成报案、取证与案件分流判定。</p></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">实训操作步骤</div>
+        <div class="step-list">
+          <div class="s"><div class="n">1</div><div class="c"><b>进入报案信息填报</b><span>依次选择事故类型、人员伤亡、责任情况、车辆损失、诚信记录</span></div></div>
+          <div class="s"><div class="n">2</div><div class="c"><b>自助取证上传</b><span>按规范上传全景照、接触点、损伤特写、证件照 4 类照片</span></div></div>
+          <div class="s"><div class="n">3</div><div class="c"><b>系统校验与案件分流</b><span>全部条件满足进互信赔快赔；否则按原因转视频查勘或外勤查勘</span></div></div>
+          <div class="s"><div class="n">4</div><div class="c"><b>查看实训小结解析</b><span>核对分流逻辑，更换情形反复练习</span></div></div>
+        </div>
+      </div>
+      <button class="btn" onclick="go('form')">开始实训 · 填报事故信息</button>
+      <button class="btn ghost sm" style="margin-top:10px" onclick="openScenes()">更换实训情形</button>
+    </div>
+
+    <!-- FORM -->
+    <div class="page" id="page-form">
+      <div id="stepper-form"></div>
+      <div class="notice">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7v6c0 5 4.3 8.3 10 9 5.7-.7 10-4 10-9V7L12 2z"/></svg>
+        <span>当前实训情形：<b id="scName-inline">护栏剐蹭</b>。以下选择将作为系统自动校验与分流判定的依据，请如实填写。</span>
+      </div>
+      <div class="card">
+        <div class="field"><label>车牌号码<span class="hint">系统自动带入</span></label><div class="readonly"><span>鲁A·93827</span><span class="auto-tag">已绑定</span></div></div>
+        <div class="field"><label>事故类型<span class="hint">影响责任判定</span></label>
+          <div class="opts" id="opts-type">
+            <div class="opt" data-v="single" onclick="pickOpt(this,'type','single')">单方事故</div>
+            <div class="opt" data-v="two" onclick="pickOpt(this,'type','two')">双方事故</div>
+            <div class="opt row-full" data-v="multi" onclick="pickOpt(this,'type','multi')">多方事故（三方及以上）</div>
+          </div>
+        </div>
+        <div class="field"><label>人员伤亡情况</label>
+          <div class="opts" id="opts-injury">
+            <div class="opt" data-v="none" onclick="pickOpt(this,'injury','none')">无人员伤亡</div>
+            <div class="opt" data-v="yes" onclick="pickOpt(this,'injury','yes')">有人员伤亡</div>
+          </div>
+        </div>
+        <div class="field"><label>事故责任情况</label>
+          <div class="opts" id="opts-liability">
+            <div class="opt" data-v="clear" onclick="pickOpt(this,'liability','clear')">责任清晰无争议</div>
+            <div class="opt" data-v="dispute" onclick="pickOpt(this,'liability','dispute')">责任有争议</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field"><label>车辆损失情况<span class="hint">照片仅能反映可见外观</span></label>
+          <div class="opts" id="opts-damage">
+            <div class="opt row-full" data-v="minor" onclick="pickOpt(this,'damage','minor')">仅车辆外观轻微损伤</div>
+            <div class="opt row-full" data-v="unclear" onclick="pickOpt(this,'damage','unclear')">外观损伤，程度需进一步确认</div>
+            <div class="opt row-full" data-v="hidden" onclick="pickOpt(this,'damage','hidden')">疑似伤及底盘 / 三电 / 骨架等隐性损伤</div>
+          </div>
+        </div>
+        <div class="field"><label>客户理赔诚信记录<span class="hint">系统自动调取</span></label>
+          <div class="opts" id="opts-credit">
+            <div class="opt" data-v="good" onclick="pickOpt(this,'credit','good')">记录良好</div>
+            <div class="opt" data-v="bad" onclick="pickOpt(this,'credit','bad')">存在异常记录</div>
+          </div>
+        </div>
+        <div class="field"><label>事故简要经过</label>
+          <textarea id="desc" placeholder="请简要描述事故经过，例如：今日下午行驶途中为避让行人，与右侧护栏发生剐蹭……" oninput="state.desc=this.value;refreshHint()"></textarea>
+        </div>
+      </div>
+      <div class="acc-hint" id="formHint"></div>
+      <button class="btn" id="formNext" onclick="submitForm()">下一步 · 自助取证</button>
+    </div>
+
+    <!-- PHOTOS -->
+    <div class="page" id="page-photo">
+      <div id="stepper-photo"></div>
+      <div class="photo-tips"><b>取证规范：</b>光线充足处拍摄，确保<b>车牌清晰、损伤完整、角度全面</b>。全景照含车辆整体与周边环境；接触点照对准碰撞位置；特写照拍受损细节；证件照信息完整无遮挡。<br><b>提示：</b>照片只能反映可见外观，底盘、三电、骨架等隐性损伤无法通过照片识别。</div>
+      <div class="photo-counter muted" style="font-size:12px;text-align:center;margin-bottom:12px">已上传 <b id="photoCount" style="color:var(--red)">0</b> / 4 张</div>
+      <div class="photo-grid" id="photoGrid"></div>
+      <div class="acc-hint" id="photoHint" style="margin-top:14px"></div>
+      <button class="btn" id="photoNext" onclick="submitPhotos()">提交取证 · 系统校验</button>
+    </div>
+
+    <!-- CHECKING -->
+    <div class="page" id="page-check">
+      <div class="checkwrap"><div class="spinner"></div><h3>系统自动校验中</h3><p>按互信赔快速理赔准入条件逐项核验…</p></div>
+      <div class="checklist" id="checkList"></div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="page" id="page-result">
+      <div id="resultHero"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="sec-title">五项准入条件核对</div>
+        <div class="condition-list" id="conditionList"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">分流判定说明</div>
+        <div class="explain" id="routeExplain"></div>
+      </div>
+      <div class="card">
+        <div class="caseno"><span class="l">报案号</span><span class="n" id="caseNo"></span></div>
+        <div class="sec-title" style="margin-bottom:14px">后续处理流程</div>
+        <div class="tl" id="resultTimeline"></div>
+      </div>
+      <button class="btn" onclick="go('summary')">查看实训小结解析</button>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="page" id="page-summary">
+      <div class="card">
+        <div class="sec-title">本次分流逻辑核对</div>
+        <div class="explain" id="summaryLogic"></div>
+        <div id="logicRows"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">分流规则速记</div>
+        <div class="logic-row"><span class="lb">五项全满足</span><span class="arrow">→</span><span class="res fast">互信赔快速理赔通道</span></div>
+        <div class="logic-row"><span class="lb">高危情形*</span><span class="arrow">→</span><span class="res field">线下外勤现场查勘</span></div>
+        <div class="logic-row"><span class="lb">接近符合**</span><span class="arrow">→</span><span class="res video">远程视频查勘</span></div>
+        <div class="tiny" style="margin-top:10px;line-height:1.6">*高危：有人伤、多方事故、责任争议、诚信异常、疑似隐性损伤。<br>**接近符合：单方、无伤亡、责任清晰、诚信良好，仅损失程度需视频辅助确认，或照片角度不全需补证。</div>
+      </div>
+      <div class="card">
+        <div class="sec-title">实训注意事项</div>
+        <ul class="notice-list">
+          <li><span class="dot"></span><span>快速理赔通道准入门槛严格，<b>任一核心条件不达标</b>，都不能直接走自助快赔流程。</span></li>
+          <li><span class="dot"></span><span>自助取证照片是线上审核的重要依据，但只能反映可见外观，<b>底盘、三电、骨架等隐性损伤无法识别</b>。</span></li>
+          <li><span class="dot"></span><span>线上智能校验<b>仅作辅助手段</b>，案件分流后的定损、核查环节仍需审核人员复核把关。</span></li>
+          <li><span class="dot"></span><span>客户照片存在<b>角度不全、模糊、篡改</b>时，应及时通知重新取证，不能仅凭不完整影像判定事故。</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="sec-title">实训思考题（点击展开解析）</div>
+        <div class="qa"><div class="q" onclick="toggleQa(this)"><span class="qn">1</span>互信赔快速理赔通道需同时满足哪五项核心条件？<span class="arw">▾</span></div>
+          <div class="a"><b>① 单方事故；② 无人员伤亡；③ 事故责任清晰；④ 仅车辆外观小额损伤；⑤ 客户诚信理赔记录良好。</b>五项必须同时满足，缺一不可。</div></div>
+        <div class="qa"><div class="q" onclick="toggleQa(this)"><span class="qn">2</span>要求上传哪几类照片，各自作用是什么？<span class="arw">▾</span></div>
+          <div class="a"><b>① 事故全景照</b>：反映车辆整体姿态与道路环境，判断事故场景；<br><b>② 碰撞接触点照片</b>：明确碰撞位置与受力方向，辅助责任判定；<br><b>③ 车辆损伤特写</b>：呈现受损细节，作为定损核价依据；<br><b>④ 驾驶证行驶证</b>：核验驾驶资格与车辆权属。四类共同构成线上审核的影像基础。</div></div>
+        <div class="qa"><div class="q" onclick="toggleQa(this)"><span class="qn">3</span>不满足快速理赔条件时，案件一般有哪些流转方向？<span class="arw">▾</span></div>
+          <div class="a">主要分为两类：<b>① 远程视频查勘</b>——适用于接近符合、仅需视频辅助确认损失程度或补充角度的情形；<b>② 线下外勤现场查勘</b>——适用于有人伤、多方、责任争议、诚信异常或疑似隐性损伤等高危情形，需查勘员到场核实。分流后定损与核查仍需人工复核。</div></div>
+      </div>
+      <button class="btn" onclick="openScenes()">重复实训 · 更换事故情形</button>
+      <button class="btn ghost sm" style="margin-top:10px" onclick="go('intro')">返回实训首页</button>
+    </div>
+
+  </div><!-- /screen -->
+
+  <!-- NAV -->
+  <div class="nav" id="nav">
+    <div class="item" data-p="intro" onclick="go('intro')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg><span>实训任务</span></div>
+    <div class="item" data-p="scene" onclick="openScenes()"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>情形库</span></div>
+    <div class="item" data-p="summary" onclick="go('summary')"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span>小结解析</span></div>
+    <div class="item" data-p="intro2" onclick="go('intro')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg><span>帮助</span></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="sceneModal">
+    <div class="sheet">
+      <h3>选择实训情形</h3>
+      <div class="sub">不同情形对应不同分流结果，可反复练习</div>
+      <div id="sceneList"></div>
+      <button class="btn ghost sm" style="margin-top:6px" onclick="closeScenes()">关闭</button>
+    </div>
+  </div>
+</div><!-- /phone -->
+
+<script>
+/* ============ SCENARIOS ============ */
+const SCENARIOS=[
+  {id:'fence',name:'场景1 · 护栏剐蹭',icon:'🛡️',desc:'李某避让行人剐蹭护栏，单方、无伤亡、责任清晰、外观轻微、诚信良好',
+   data:{type:'single',injury:'none',liability:'clear',damage:'minor',credit:'good',desc:'行驶途中为避让行人，与右侧护栏发生剐蹭，无人员受伤，责任清晰。'}},
+  {id:'rear',name:'场景2 · 追尾有人伤',icon:'🚗',desc:'两车追尾，对方驾驶员轻微伤，责任清晰',
+   data:{type:'two',injury:'yes',liability:'clear',damage:'minor',credit:'good',desc:'跟车时未保持安全距离追尾前车，对方驾驶员轻微颈部不适。'}},
+  {id:'dispute',name:'场景3 · 责任有争议',icon:'⚖️',desc:'多方事故，事故责任存在争议',
+   data:{type:'multi',injury:'none',liability:'dispute',damage:'minor',credit:'good',desc:'路口多方车辆发生剐蹭，各方对事故责任存在争议。'}},
+  {id:'hidden',name:'场景4 · 疑似隐性损伤',icon:'🔧',desc:'单方托底，疑似伤及底盘/电池，照片无法识别隐性损伤',
+   data:{type:'single',injury:'none',liability:'clear',damage:'hidden',credit:'good',desc:'单方行驶中托底，疑似伤及底盘与电池包，需实车查验。'}},
+  {id:'unclear',name:'场景5 · 损失程度待确认',icon:'📹',desc:'单方轻微剐蹭，外观损失程度需视频辅助确认',
+   data:{type:'single',injury:'none',liability:'clear',damage:'unclear',credit:'good',desc:'单方剐蹭墙面，外观损伤程度需进一步视频确认。'}},
+  {id:'credit',name:'场景6 · 诚信记录异常',icon:'⚠️',desc:'单方外观轻微损伤，但客户存在异常理赔记录',
+   data:{type:'single',injury:'none',liability:'clear',damage:'minor',credit:'bad',desc:'单方剐蹭护栏，系统提示客户历史存在异常理赔记录。'}}
+];
+const state={sceneId:'fence',type:null,injury:null,liability:null,damage:null,credit:null,desc:'',
+  photos:{pano:null,contact:null,damage:null,docs:null},caseNo:'',route:null,conditions:null};
+const titles={intro:'互信赔分流实训',form:'事故信息填报',photo:'自助取证上传',check:'系统自动校验',result:'案件分流结果',summary:'实训小结解析'};
+const flowPages=['form','photo','check','result'];
+
+/* ============ SCENE ============ */
+function applyScene(id){
+  const sc=SCENARIOS.find(s=>s.id===id); if(!sc)return;
+  state.sceneId=id;
+  state.type=sc.data.type;state.injury=sc.data.injury;state.liability=sc.data.liability;
+  state.damage=sc.data.damage;state.credit=sc.data.credit;state.desc=sc.data.desc;
+  state.photos={pano:null,contact:null,damage:null,docs:null};
+  state.caseNo='';state.route=null;state.conditions=null;
+  document.getElementById('desc').value=sc.data.desc;
+  syncOpts();
+  document.getElementById('scName-inline').textContent=sc.name.replace(/^场景\d+\s*·\s*/,'');
+  closeScenes();
+  go('form');
+  toast('已载入：'+sc.name);
+}
+function openScenes(){
+  const list=document.getElementById('sceneList');
+  list.innerHTML=SCENARIOS.map(s=>{
+    const tag=s.id==='fence'?'fast':(s.id==='unclear'?'video':(s.id==='rear'||s.id==='dispute'||s.id==='hidden'||s.id==='credit'?'field':''));
+    const tagTxt={fast:'互信赔快赔',video:'远程视频',field:'外勤查勘'}[tag];
+    return '<div class="scene-opt '+(s.id===state.sceneId?'cur':'')+'" onclick="applyScene(\''+s.id+'\')">'
+      +'<div class="em">'+s.icon+'</div><div class="tx"><b>'+s.name+'</b><span>'+s.desc+'</span></div>'
+      +'<span class="tagt '+tag+'">'+tagTxt+'</span></div>';
+  }).join('');
+  document.getElementById('sceneModal').classList.add('show');
+}
+function closeScenes(){document.getElementById('sceneModal').classList.remove('show')}
+
+/* ============ NAV ============ */
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('screen').scrollTop=0;
+  document.getElementById('hdrTitle').textContent=titles[page]||'互信赔分流实训';
+  document.getElementById('backBtn').style.display=(page==='intro')?'none':'flex';
+  document.querySelectorAll('.nav .item').forEach(i=>i.classList.remove('on'));
+  if(page==='intro'||page==='summary'){
+    const el=document.querySelector('.nav .item[data-p="'+page+'"]'); if(el)el.classList.add('on');
+  }
+  document.getElementById('nav').style.display=flowPages.includes(page)?'none':'flex';
+  if(page==='form'){renderStepper('form',1);refreshHint();}
+  if(page==='photo'){renderStepper('photo',2);renderPhotos();}
+  if(page==='check')runCheck();
+  if(page==='result')renderResult();
+  if(page==='summary')renderSummary();
+}
+function goBack(){
+  const order=['intro','form','photo','check','result','summary'];
+  const cur=order.find(p=>document.getElementById('page-'+p).classList.contains('active'));
+  const idx=order.indexOf(cur);
+  if(idx>1){
+    if(cur==='result'||cur==='check'){go('intro');return;}
+    go(order[idx-1]);
+  }else go('intro');
+}
+function renderStepper(wrap,cur){
+  const steps=[['1','信息填报'],['2','自助取证'],['3','智能校验'],['4','分流结果']];
+  let h='<div class="stepper">';
+  steps.forEach((s,i)=>{const n=i+1;const cls=n<cur?'done':(n===cur?'cur':'');
+    h+='<div class="st '+cls+'"><div class="bar"></div><div class="dot">'+(n<cur?'✓':s[0])+'</div><div class="lb">'+s[1]+'</div></div>';});
+  document.getElementById('stepper-'+wrap).innerHTML=h+'</div>';
+}
+
+/* ============ FORM ============ */
+function pickOpt(el,key,val){
+  el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');state[key]=val;refreshHint();
+}
+function syncOpts(){
+  ['type','injury','liability','damage','credit'].forEach(key=>{
+    document.querySelectorAll('#opts-'+key+' .opt').forEach(o=>o.classList.toggle('sel',o.dataset.v===state[key]));
+  });
+}
+function missingFields(){
+  const m=[];
+  if(!state.type)m.push('事故类型');
+  if(!state.injury)m.push('人员伤亡情况');
+  if(!state.liability)m.push('事故责任情况');
+  if(!state.damage)m.push('车辆损失情况');
+  if(!state.credit)m.push('诚信记录');
+  if(state.desc.trim().length<4)m.push('事故简要经过');
+  return m;
+}
+function refreshHint(){
+  const miss=missingFields();const hint=document.getElementById('formHint');const btn=document.getElementById('formNext');
+  if(!hint||!btn)return;
+  if(!miss.length){hint.textContent='信息填写完整，可以进入自助取证';hint.className='acc-hint ok';btn.classList.remove('waiting');}
+  else{hint.textContent='还需填写：'+miss.join('、');hint.className='acc-hint';btn.classList.add('waiting');}
+}
+function submitForm(){
+  const miss=missingFields();
+  if(miss.length){toast('请先填写：'+miss[0]);return;}
+  go('photo');
+}
+
+/* ============ PHOTOS ============ */
+const photoDefs=[
+  {key:'pano',name:'事故全景照片',sub:'车辆整体 + 周边环境'},
+  {key:'contact',name:'碰撞接触位置',sub:'对准碰撞/剐蹭点'},
+  {key:'damage',name:'车辆损伤特写',sub:'近距离受损细节'},
+  {key:'docs',name:'驾驶证行驶证',sub:'证件信息清晰完整'}
+];
+function renderPhotos(){
+  const grid=document.getElementById('photoGrid');
+  grid.innerHTML=photoDefs.map(p=>{
+    const v=state.photos[p.key];
+    if(v)return '<div class="photo-item done" onclick="uploadPhoto(\''+p.key+'\')"><img src="'+v+'" alt="'+p.name+'"><div class="mask"><span>'+p.name+'</span></div><div class="ok"><svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div><div class="replace">点击更换</div></div>';
+    return '<div class="photo-item" onclick="uploadPhoto(\''+p.key+'\')"><div class="cam"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><div class="nm">'+p.name+'</div><div class="sub">'+p.sub+'</div><input type="file" accept="image/*" id="file-'+p.key+'" onchange="fileChosen(event,\''+p.key+'\')"></div>';
+  }).join('');
+  const cnt=Object.values(state.photos).filter(Boolean).length;
+  document.getElementById('photoCount').textContent=cnt;
+  const hint=document.getElementById('photoHint'),btn=document.getElementById('photoNext');
+  if(cnt<4){hint.textContent='还需上传 '+(4-cnt)+' 张照片';hint.className='acc-hint';btn.classList.add('waiting');}
+  else{hint.textContent='4 张取证照片已齐全，可提交系统校验';hint.className='acc-hint ok';btn.classList.remove('waiting');}
+}
+function uploadPhoto(key){
+  const inp=document.getElementById('file-'+key);
+  if(inp)inp.click();
+  else{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=e=>fileChosen(e,key);i.click();}
+}
+function fileChosen(e,key){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{state.photos[key]=ev.target.result;renderPhotos();toast('已上传：'+photoDefs.find(p=>p.key===key).name);};
+  r.readAsDataURL(f);
+}
+function submitPhotos(){
+  const cnt=Object.values(state.photos).filter(Boolean).length;
+  if(cnt<4){toast('请先上传全部 4 张取证照片（还差 '+(4-cnt)+' 张）');return;}
+  go('check');
+}
+
+/* ============ CHECK & ROUTING ============ */
+function evaluate(){
+  const c={
+    single:state.type==='single',
+    noInjury:state.injury==='none',
+    clearLiability:state.liability==='clear',
+    minorDamage:state.damage==='minor',
+    credit:state.credit==='good'
+  };
+  state.conditions=c;
+  const all=Object.values(c).every(Boolean);
+  if(all){state.route='fast';return;}
+  // 高危情形 → 线下外勤现场查勘
+  const highRisk = state.injury==='yes' || state.type!=='single' || state.liability==='dispute'
+    || state.credit==='bad' || state.damage==='hidden';
+  if(highRisk){state.route='field';return;}
+  // 接近符合（仅损失程度需确认，或诚信良好单方无伤亡责任清晰）→ 远程视频查勘
+  state.route='video';
+}
+function runCheck(){
+  const list=document.getElementById('checkList');list.innerHTML='';
+  const items=[
+    ['保单有效性核验','保单在保且有效',true],
+    ['车辆承保状态核验','车辆信息匹配，正常承保',true],
+    ['五项快速理赔准入条件核验','逐项比对中',null]
+  ];
+  items.forEach((it,i)=>setTimeout(()=>{
+    const ok=it[2]!==false;
+    const d=document.createElement('div');d.className='checkrow '+(ok?'pass':'fail');
+    d.innerHTML='<div class="ci"><svg viewBox="0 0 24 24"><path d="'+(ok?'M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z':'M6 6l12 12M18 6L6 18')+'"/></svg></div><div class="ct">'+it[0]+'</div><div class="cs">'+it[1]+(ok?' ✓':'')+'</div>';
+    list.appendChild(d);
+  },450*(i+1)));
+  setTimeout(()=>{evaluate();state.caseNo='BA'+new Date().toISOString().slice(0,10).replace(/-/g,'')+String(Math.floor(Math.random()*9000)+1000);go('result');},450*items.length+800);
+}
+
+/* ============ RESULT ============ */
+const ROUTE_META={
+  fast:{cls:'fast',title:'转入互信赔快速理赔通道',icon:'<path d="M4 12l5 5L20 6"/>',tag:'免外勤现场查勘',
+    explain:'五项核心准入条件全部满足，案件进入互信赔快速理赔通道。依托客户自助取证即可完成定损赔付，<b>免去外勤人员现场查勘环节</b>，大幅缩短理赔周期。注意：线上校验仅作辅助，定损与核查仍需审核人员复核把关。',
+    timeline:[['报案受理成功','已完成','done'],['智能定损（自助取证）','系统自动核价','cur'],['审核人员复核','待处理','wait'],['赔款支付','待处理','wait']]},
+  video:{cls:'video',title:'转入远程视频查勘流程',icon:'<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',tag:'视频辅助确认',
+    explain:'案件接近快速理赔条件，但<b>车辆损失程度需进一步确认</b>（照片仅能反映可见外观，难以准确判断损失）。为避免盲目外勤，先转远程视频查勘，由查勘员通过视频引导客户补充角度、确认损伤情况，再决定是否进入定损。',
+    timeline:[['报案受理成功','已完成','done'],['远程视频查勘','待查勘员连线','cur'],['定损核价','待处理','wait'],['赔款支付','待处理','wait']]},
+  field:{cls:'field',title:'转入线下外勤现场查勘',icon:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>',tag:'需查勘员到场',
+    explain:'案件存在<b>高危情形</b>（如人员伤亡、多方事故、责任争议、诚信异常，或疑似底盘/三电/骨架等隐性损伤），无法通过照片或视频准确判定。必须由外勤查勘员现场核实事故真实性、责任划分与隐性损伤情况，线上智能校验结果仅作参考。',
+    timeline:[['报案受理成功','已完成','done'],['外勤现场查勘','预计30分钟内联系','cur'],['定损核价（含实车查验）','待处理','wait'],['赔款支付','待处理','wait']]}
+};
+const condLabels=[['single','单方事故'],['noInjury','无人员伤亡'],['clearLiability','事故责任清晰'],['minorDamage','仅车辆外观小额损伤'],['credit','客户诚信理赔记录良好']];
+function renderResult(){
+  const m=ROUTE_META[state.route];
+  document.getElementById('resultHero').innerHTML='<div class="result-hero '+m.cls+'"><div class="ri"><svg viewBox="0 0 24 24">'+m.icon+'</svg></div>'
+    +'<span class="chip-flow '+m.cls+'">'+m.tag+'</span><h2>'+m.title+'</h2><p>系统已完成自动校验与案件分流判定</p></div>';
+  document.getElementById('conditionList').innerHTML=condLabels.map(c=>{
+    const ok=state.conditions[c[0]];
+    return '<div class="cond '+(ok?'ok':'no')+'"><div class="ic"><svg viewBox="0 0 24 24"><path d="'+(ok?'M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z':'M6 6l12 12M18 6L6 18')+'"/></svg></div><span class="txt">'+c[1]+'</span><span class="tag">'+(ok?'符合':'不符合')+'</span></div>';
+  }).join('');
+  document.getElementById('routeExplain').innerHTML=m.explain;
+  document.getElementById('caseNo').textContent=state.caseNo;
+  document.getElementById('resultTimeline').innerHTML=m.timeline.map(t=>'<div class="t '+t[2]+'"><div class="td">'+(t[2]==='done'?'<svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>':'')+'</div><div class="tc"><b>'+t[0]+'</b><span>'+t[1]+'</span></div></div>').join('');
+}
+
+/* ============ SUMMARY ============ */
+function renderSummary(){
+  const m=ROUTE_META[state.route];
+  const fails=condLabels.filter(c=>!state.conditions[c[0]]).map(c=>c[1]);
+  document.getElementById('summaryLogic').innerHTML='本次实训情形：<b>'+SCENARIOS.find(s=>s.id===state.sceneId).name+'</b>。'
+    +'五项条件中'+(fails.length?('「'+fails.join('、')+'」不符合'):'全部符合')+'，'
+    +'系统据此判定案件进入 <b>'+m.title+'</b>。请核对下方判定链，理解分流规则。';
+  document.getElementById('logicRows').innerHTML=
+     '<div class="logic-row"><span class="lb">事故类型</span><span class="arrow">→</span><span class="res">'+({single:'单方',two:'双方',multi:'多方'}[state.type])+'</span></div>'
+    +'<div class="logic-row"><span class="lb">人员伤亡</span><span class="arrow">→</span><span class="res">'+({none:'无',yes:'有'}[state.injury])+'</span></div>'
+    +'<div class="logic-row"><span class="lb">责任情况</span><span class="arrow">→</span><span class="res">'+({clear:'清晰',dispute:'有争议'}[state.liability])+'</span></div>'
+    +'<div class="logic-row"><span class="lb">车辆损失</span><span class="arrow">→</span><span class="res">'+({minor:'外观轻微',unclear:'程度待确认',hidden:'疑似隐性损伤'}[state.damage])+'</span></div>'
+    +'<div class="logic-row"><span class="lb">诚信记录</span><span class="arrow">→</span><span class="res">'+({good:'良好',bad:'异常'}[state.credit])+'</span></div>'
+    +'<div class="logic-row"><span class="lb">分流结果</span><span class="arrow">→</span><span class="res '+m.cls+'">'+m.title+'</span></div>';
+}
+function toggleQa(el){el.parentElement.classList.toggle('open')}
+
+/* ============ UTILS ============ */
+let tt;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000);}
+function tick(){const d=new Date();document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+tick();setInterval(tick,30000);
+// init
+syncOpts();document.getElementById('desc').value=state.desc;
+</script>
+</body>
+</html>
